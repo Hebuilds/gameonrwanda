@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers: build the site, then serve the built files in dist/.
+  // Without this file Cloudflare uploads the raw source folder, and the page stays blank.
+  "name": "gameonrwanda",
+  "compatibility_date": "2026-11-01",
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist",
+    // Every address (/rcl, /events, ...) is handled by the app, so unknown paths get index.html.
+    "not_found_handling": "single-page-application"
+  }
+}
