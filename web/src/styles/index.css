@@ -1,0 +1,685 @@
+@import 'tailwindcss';
+
+/* dark: utilities follow the html.dark class (set from the toggle or the device), not the media query. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Game On Rwanda tokens, v3 "matchday print" (1 Dec 2026).
+  Reference: breakpoint-club.com. White paper with a fine grain over everything, ink,
+  and one ochre accent. Square corners, hairline rules, Anton headlines with outlined
+  words. Tailwind's default palette and shadows are switched off so nothing outside
+  this table can creep in.
+*/
+@theme {
+  --color-*: initial;
+  --color-paper: #ffffff; /* page ground, floating cards */
+  --color-fog: #faf9f6; /* alternate section bands */
+  --color-mist: #f2f1ed; /* flat neutral cards, input fills */
+  --color-stone: #e9e7e1; /* hover and pressed on mist */
+  --color-ink: #0b0a0a; /* text, filled buttons, the dark band */
+  --color-accent: #b7761b; /* ochre: the only accent */
+  --color-accent-tint: #f8e9d2; /* Steep's peach role: one callout per page, hover tint */
+  --color-accent-deep: #5a3a10; /* Steep's sienna role: text and strokes on tint only */
+  --color-live: #d6452b; /* the live dot only */
+  /* Fixed: these two never flip in dark mode. Text on ochre, photo overlays, fixed art. */
+  --color-night: #0b0a0a;
+  --color-chalk: #ffffff;
+
+  /* Shadows exist only for glass and floating cards. Content cards stay flat. */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --shadow-glass: 0 10px 40px -10px rgb(11 10 10 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.75), inset 0 -1px 0 rgb(255 255 255 / 0.18);
+  --shadow-float: 0 0 0 1px rgb(11 10 10 / 0.05), 0 20px 25px -5px rgb(11 10 10 / 0.1), 0 8px 10px -6px rgb(11 10 10 / 0.1);
+  --shadow-pop: 0 0 0 1px rgb(11 10 10 / 0.05), 0 12px 40px 0 rgb(11 10 10 / 0.14);
+  --shadow-chip: 0 1px 3px rgb(11 10 10 / 0.14);
+  --shadow-lift: 0 8px 24px -8px rgb(11 10 10 / 0.38);
+
+  --font-sans: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Anton: every headline, scores, stat numbers, team abbreviations. */
+  --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+
+  /* v3: square corners everywhere. Only dots, crests and the cursor stay round. */
+  --radius-card: 0px;
+  --radius-float: 0px;
+  --radius-md: 0px;
+  --radius-sm: 0px;
+  --radius-img: 0px;
+  --radius-pill: 0px;
+  --radius-input: 0px;
+
+  --breakpoint-xs: 26rem;
+  /* The full glass nav needs about 1180px; below that the sheet takes over. */
+  --breakpoint-nav: 74rem;
+}
+
+:root {
+  /* The page runs almost edge to edge, like a poster: one small margin (--edge) all round. */
+  --e-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --e-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --page-max: 1760px;
+  --edge: 16px;
+  --section-gap: clamp(72px, 11vw, 168px);
+  --card-pad: 32px;
+  --strip-h: 76px;
+  /* The floating nav: its row height and its distance from the top when stuck.
+     The plates straddle the top edge of the framed hero. */
+  --nav-top: 4px;
+  --nav-h: 56px;
+  --nav-space: calc(var(--nav-top) + var(--nav-h));
+
+  /* Glass (poulo.site recipe). Dark mode and lite mode swap these values. */
+  --glass-blur: blur(22px) saturate(1.8);
+  --glass-bg: rgb(255 255 255 / 0.72);
+  --glass-bg-strong: rgb(255 255 255 / 0.86);
+  --glass-border: rgb(11 10 10 / 0.09);
+  --glass-shadow: 0 10px 28px -14px rgb(11 10 10 / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  /* Glass look without a backdrop blur, for big panels that move (no GPU blur cost). */
+  --faux-bg: linear-gradient(180deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.6));
+  --faux-border: rgb(255 255 255 / 0.9);
+  --faux-shadow: 0 30px 60px -24px rgb(11 10 10 / 0.22), 0 0 0 1px rgb(11 10 10 / 0.05), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  /* The hero glow: ochre and peach haze on white. */
+  --glow-a: rgb(183 118 27 / 0.34);
+  --glow-b: rgb(248 233 210 / 0.95);
+  --glow-c: rgb(233 231 225 / 0.9);
+  color-scheme: light;
+}
+
+/*
+  Dark mode (poulo.site's model): the same token names with dark values, set by the
+  inline script in index.html before first paint. Warm black ground, raised charcoal
+  cards, near-white text; the ochre stays the same.
+*/
+html.dark {
+  color-scheme: dark;
+  --color-paper: #0c0b0a;
+  --color-fog: #121110;
+  --color-mist: #1a1816;
+  --color-stone: #24221f;
+  --color-ink: #f3f1ec;
+  --color-accent-tint: #2a1e0f;
+  --color-accent-deep: #f0c987;
+  --color-live: #e8573c;
+
+  --glass-bg: rgb(28 26 23 / 0.62);
+  --glass-bg-strong: rgb(22 20 18 / 0.88);
+  --glass-border: rgb(255 255 255 / 0.12);
+  --glass-shadow: 0 10px 40px -10px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+  --faux-bg: linear-gradient(180deg, rgb(30 28 25 / 0.86), rgb(20 18 16 / 0.72));
+  --faux-border: rgb(255 255 255 / 0.1);
+  --faux-shadow: 0 30px 70px -24px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(255 255 255 / 0.05), inset 0 1px 0 rgb(255 255 255 / 0.1);
+  --glow-a: rgb(183 118 27 / 0.42);
+  --glow-b: rgb(90 58 16 / 0.55);
+  --glow-c: rgb(36 34 31 / 0.9);
+}
+
+/*
+  Dark islands: bands and art that are black in light mode stay dark in dark mode.
+  data-tone="dark" (bands; the nav also reads it) and data-ink (small cards, art) pin
+  the light values back, with ink lifted to a charcoal so the band still reads as a card.
+*/
+html.dark :is([data-tone='dark'], [data-ink]) {
+  --color-paper: #ffffff;
+  --color-fog: #faf9f6;
+  --color-mist: #f2f1ed;
+  --color-stone: #e9e7e1;
+  --color-ink: #171513;
+  --color-accent-tint: #f8e9d2;
+  --color-accent-deep: #5a3a10;
+  --color-live: #d6452b;
+}
+
+/* Lite mode (set in index.html for low-end touch devices, Save-Data, reduced motion or
+   transparency): the same glass look with a lighter blur and a more solid fill. */
+html[data-perf='lite'] {
+  --glass-blur: blur(12px);
+  --glass-bg: rgb(255 255 255 / 0.86);
+  --glass-bg-strong: rgb(255 255 255 / 0.94);
+}
+html.dark[data-perf='lite'] {
+  --glass-bg: rgb(26 24 22 / 0.86);
+  --glass-bg-strong: rgb(22 20 18 / 0.95);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --edge: 12px;
+    --card-pad: 24px;
+    --strip-h: 64px;
+    --nav-top: 2px;
+    --nav-h: 52px;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-weight: 450;
+    font-optical-sizing: auto;
+    font-size: 16px;
+    line-height: 1.55;
+    background: var(--color-paper);
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-accent-tint);
+    color: var(--color-accent-deep);
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  /* Dark islands re-pin the tokens, but inherited text colour was already resolved on
+     <body>: set it again here so text with no colour class follows the pinned ink.
+     In the base layer, so any text-* class on the element still wins. */
+  html.dark :is([data-tone='dark'], [data-ink]) {
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Headlines: Anton, uppercase, tight. <em> inside one is drawn as an outline. */
+  .headline-xl,
+  .headline-lg,
+  .headline-md,
+  .headline-sm {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.006em;
+    text-wrap: balance;
+  }
+  .headline-xl {
+    font-size: clamp(50px, 9.4vw, 168px);
+    line-height: 0.93;
+  }
+  .headline-lg {
+    font-size: clamp(44px, 7vw, 124px);
+    line-height: 0.94;
+  }
+  .headline-md {
+    font-size: clamp(40px, 5.6vw, 96px);
+    line-height: 0.95;
+  }
+  .headline-sm {
+    font-size: clamp(24px, 2.1vw, 32px);
+    line-height: 1.02;
+    letter-spacing: 0.012em;
+  }
+  :is(.headline-xl, .headline-lg, .headline-md, .headline-sm, .display) em,
+  .outline-text {
+    font-style: normal;
+    color: inherit;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: max(1.5px, 0.018em) currentColor;
+    paint-order: stroke fill;
+  }
+
+  /* The large running paragraph (the manifesto). */
+  .lede {
+    font-size: clamp(26px, 3.3vw, 54px);
+    line-height: 1.08;
+    letter-spacing: -0.024em;
+    font-weight: 500;
+    text-wrap: pretty;
+  }
+
+  /* Anton: scores, stat numbers, abbreviations. Uppercase, +0.02em, never below 26px. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    line-height: 0.94;
+  }
+  .display-hero {
+    font-size: clamp(96px, 30vw, 150px);
+  }
+  @media (min-width: 1024px) {
+    .display-hero {
+      font-size: clamp(120px, 15.2vw, 189px);
+    }
+  }
+  .display-3xl {
+    font-size: clamp(56px, 8vw, 96px);
+    line-height: 0.95;
+  }
+  .display-2xl {
+    font-size: clamp(48px, 6.6vw, 80px);
+    line-height: 1;
+  }
+  .display-lg {
+    font-size: clamp(36px, 4.2vw, 48px);
+    line-height: 1;
+  }
+  .display-md {
+    font-size: 32px;
+    line-height: 1;
+  }
+  .display-sm {
+    font-size: 26px;
+    line-height: 1.05;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--edge);
+  }
+  /* A sideways scroller that starts on the page margin. */
+  .rail-pad {
+    padding-inline: max(var(--edge), calc((100vw - var(--page-max)) / 2 + var(--edge)));
+    scroll-padding-inline: max(var(--edge), calc((100vw - var(--page-max)) / 2 + var(--edge)));
+  }
+
+  .section {
+    padding-block: var(--section-gap);
+  }
+
+  .card-pad {
+    padding: var(--card-pad);
+  }
+
+  /* Hairline rules (v2). The old dotted class names now draw the hairline too. */
+  .rule-dotted,
+  .hairline {
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 11%, transparent);
+  }
+  .rule-dotted-v {
+    border-left: 1px solid color-mix(in srgb, var(--color-ink) 11%, transparent);
+  }
+  .on-dark .rule-dotted,
+  .rule-dotted.on-dark {
+    border-top-color: color-mix(in srgb, var(--color-paper) 18%, transparent);
+  }
+
+  /* Hover lift: 2px. Floating cards may add shadow-float; flat cards never do. */
+  .lift {
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Uniform dot screen used over photos (the live, cheap halftone layer). */
+  .dot-screen {
+    background-image: radial-gradient(circle at center, var(--dot-color, var(--color-accent)) 0 32%, transparent 34%);
+    background-size: var(--dot-size, 9px) var(--dot-size, 9px);
+  }
+
+  .photo-mono {
+    filter: grayscale(1) contrast(1.08) brightness(0.98);
+  }
+
+  /* ---------- Glass (poulo.site recipe). Values live in --glass-* so dark and lite swap them. ---------- */
+  .glass,
+  .glass-dark {
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    /* Colours only: animating shadows on a blurred element is costly. */
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      color 0.35s ease;
+  }
+  .glass {
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+  /* Panels and sheets: more solid, so text stays crisp over photos (Steep's white dropdown). */
+  .glass-strong {
+    background-color: var(--glass-bg-strong);
+  }
+  /* Light mode only: the nav over an ink band. In dark mode the nav uses .glass. */
+  .glass-dark {
+    background-color: rgb(28 26 24 / 0.46);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow:
+      0 10px 40px -10px rgb(0 0 0 / 0.6),
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      inset 0 -1px 0 rgb(255 255 255 / 0.04);
+    color: var(--color-chalk);
+  }
+  /* A big sheet that slides in: no blur on touch screens, where it would redraw every frame. */
+  html[data-touch] .glass-sheet,
+  html[data-perf='lite'] .glass-sheet {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--color-paper);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background-color: var(--glass-bg-strong);
+    }
+    .glass-dark {
+      background-color: rgb(28 26 24 / 0.95);
+    }
+  }
+
+  /* Glass look with no backdrop blur: for large panels and anything that moves on scroll. */
+  .glass-faux {
+    background: var(--faux-bg);
+    border: 1px solid var(--faux-border);
+    box-shadow: var(--faux-shadow);
+  }
+
+  /* Steep's hero ground: soft ochre and peach haze. Static gradients, no blur filter. */
+  .hero-glow {
+    background-color: var(--color-paper);
+    /* Fixed sizes (not %), so a tall phone frame gets a soft wash, not a stripe. */
+    background-image:
+      radial-gradient(780px 580px at 84% 14%, var(--glow-a), transparent 70%),
+      radial-gradient(860px 640px at 8% 90%, var(--glow-b), transparent 72%),
+      radial-gradient(1200px 560px at 50% 112%, var(--glow-c), transparent 70%);
+  }
+
+  /* Cursor-following soft light on cards (hover devices; positions set by lib/spot.js). */
+  .spot {
+    position: relative;
+    isolation: isolate;
+  }
+  .spot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 65%);
+  }
+  .spot:hover::after {
+    opacity: 1;
+  }
+
+  /* Sections below the fold: phones skip rendering them until they come near the screen. */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+
+  /* Film grain (Steep's hero): static SVG noise, overlay blend. Parent must be positioned. */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 220px 220px;
+    mix-blend-mode: overlay;
+    opacity: 0.5;
+  }
+}
+
+/* ---------- Progressive edge blur (poulo.site), three layers instead of six ---------- */
+.edge-blur {
+  position: fixed;
+  inset-inline: 0;
+  pointer-events: none;
+  /* Inside the header: under the pills (the header row sits at z-10). */
+  z-index: 0;
+  transition: opacity 0.4s ease;
+}
+.edge-blur > i {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.4s ease;
+}
+/* Fade the layers themselves: opacity on the wrapper would cut the blur off mid-fade. */
+.edge-blur.is-off > i {
+  opacity: 0;
+}
+/* Blend layers on photo tiles: a plain overlay on low-end devices. */
+html[data-perf='lite'] .tile-dots {
+  mix-blend-mode: normal;
+  opacity: 0.12;
+}
+/* Six full-width blur layers are the costliest thing on a phone: not there at all. */
+html[data-touch] .edge-blur,
+html[data-perf='lite'] .edge-blur,
+html[data-perf='lite'] .grain::after {
+  display: none;
+}
+.edge-blur-top {
+  top: 0;
+  height: calc(var(--nav-space) + 16px);
+}
+.edge-blur-bottom {
+  bottom: 0;
+  height: 44px;
+}
+.edge-blur > i:nth-child(1) {
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+}
+.edge-blur > i:nth-child(2) {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.edge-blur > i:nth-child(3) {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.edge-blur-top > i:nth-child(1) {
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+}
+.edge-blur-top > i:nth-child(2) {
+  mask-image: linear-gradient(to bottom, #000 20%, transparent 70%);
+}
+.edge-blur-top > i:nth-child(3) {
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 42%);
+}
+.edge-blur-bottom > i:nth-child(2) {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.edge-blur-bottom > i:nth-child(3) {
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.edge-blur-bottom > i:nth-child(1) {
+  mask-image: linear-gradient(to top, #000 40%, transparent 100%);
+}
+.edge-blur-bottom > i:nth-child(2) {
+  mask-image: linear-gradient(to top, #000 20%, transparent 70%);
+}
+.edge-blur-bottom > i:nth-child(3) {
+  mask-image: linear-gradient(to top, #000 0%, transparent 42%);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: marquee var(--marquee-speed, 40s) linear infinite;
+  will-change: transform;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Matchup art: one ring ripples out from centre court; crests lift on card hover.
+   An HTML ring (not SVG) so the browser can run it on the compositor without repainting the art. */
+@keyframes matchup-ripple {
+  from {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(6);
+    opacity: 0;
+  }
+}
+.matchup-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1px solid rgb(239 217 174 / 0.55);
+  pointer-events: none;
+  animation: matchup-ripple 3.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+  will-change: transform, opacity;
+}
+html[data-touch] .matchup-ripple,
+html[data-perf='lite'] .matchup-ripple {
+  display: none;
+}
+.group:hover .matchup .matchup-crest {
+  transform: scale(1.06);
+}
+.matchup .matchup-crest {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* The emblem on the editorial poster turns slowly (one full turn a minute). */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin 60s linear infinite;
+}
+html[data-perf='lite'] .spin-slow {
+  animation: none;
+}
+
+/* The hero's team "cursors" drift slowly (transform only). */
+@keyframes cursor-drift {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(26px, -14px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+.cursor-drift {
+  animation: cursor-drift 7s ease-in-out infinite;
+}
+.cursor-drift-b {
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.live-dot {
+  animation: live-pulse 1.4s ease-in-out infinite;
+}
+/* Inside glass the pulse would make the blur redraw every frame: keep that dot still.
+   On phones and tablets too: endless pulses keep the main thread busy while scrolling. */
+.glass .live-dot,
+.glass-dark .live-dot,
+html[data-touch] .live-dot,
+html[data-perf='lite'] .live-dot {
+  animation: none;
+}
+
+/* ---------- Dark mode: shadows (Tailwind bakes their colours in, so override per class) ---------- */
+html.dark .shadow-chip {
+  --tw-shadow: 0 1px 2px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+html.dark .shadow-lift {
+  --tw-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+html.dark .shadow-float {
+  --tw-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 60px -20px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+html.dark .shadow-pop {
+  --tw-shadow: 0 0 0 1px rgb(255 255 255 / 0.07), 0 18px 50px 0 rgb(0 0 0 / 0.7);
+}
+html.dark :is([data-tone='dark'], [data-ink]) .shadow-chip {
+  --tw-shadow: 0 1px 3px rgb(11 10 10 / 0.14);
+}
+
+/* ---------- Theme switch (poulo.site): the new theme grows as a circle from the toggle ---------- */
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-reveal::view-transition-new(root) {
+  z-index: 2;
+}
+/* For the one frame the colours change, nothing transitions (hundreds of fades otherwise). */
+html.theme-swap *,
+html.theme-swap *::before,
+html.theme-swap *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .marquee-track {
+    animation: none;
+  }
+}

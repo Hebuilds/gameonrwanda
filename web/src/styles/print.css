@@ -1,0 +1,405 @@
+/* =====================================================================================
+   v3 "matchday print" (1 Dec 2026): paper grain, the intro, the framed hero, cut corners
+   and scroll-linked motion. Reference: breakpoint-club.com.
+   Scroll-linked pieces use CSS scroll timelines, which the browser runs off the main
+   thread (no JavaScript per frame, so phones stay smooth). Browsers without them simply
+   show the finished state.
+   ===================================================================================== */
+
+/* ---------- Paper grain: the tile jumps about 12 times a second on mouse devices ---------- */
+@keyframes grain-shift {
+  0% {
+    transform: translate(0);
+  }
+  10% {
+    transform: translate(calc(var(--tile) * -0.42), calc(var(--tile) * 0.31));
+  }
+  20% {
+    transform: translate(calc(var(--tile) * 0.27), calc(var(--tile) * -0.64));
+  }
+  30% {
+    transform: translate(calc(var(--tile) * -0.71), calc(var(--tile) * -0.18));
+  }
+  40% {
+    transform: translate(calc(var(--tile) * 0.58), calc(var(--tile) * 0.47));
+  }
+  50% {
+    transform: translate(calc(var(--tile) * -0.13), calc(var(--tile) * 0.82));
+  }
+  60% {
+    transform: translate(calc(var(--tile) * 0.86), calc(var(--tile) * -0.29));
+  }
+  70% {
+    transform: translate(calc(var(--tile) * -0.55), calc(var(--tile) * -0.77));
+  }
+  80% {
+    transform: translate(calc(var(--tile) * 0.36), calc(var(--tile) * 0.12));
+  }
+  90% {
+    transform: translate(calc(var(--tile) * -0.24), calc(var(--tile) * 0.59));
+  }
+}
+/* Still on phones, tablets and lite devices (it reads as paper either way). */
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-perf='lite'], [data-touch]) .paper-grain > i {
+    animation: grain-shift 0.8s steps(1) infinite;
+    will-change: transform;
+  }
+}
+
+/* ---------- Cut corners (the reference's clipped photo frames) ---------- */
+.cut-a,
+.cut-b,
+.cut-c,
+.cut-d {
+  --c: clamp(12px, 1.5vw, 22px);
+}
+.cut-a {
+  clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%);
+}
+.cut-b {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));
+}
+.cut-c {
+  clip-path: polygon(var(--c) 0, 100% 0, 100% 100%, 0 100%, 0 var(--c));
+}
+.cut-d {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%);
+}
+
+/* ---------- Lines that rise from behind a mask (hero headline) ---------- */
+@keyframes line-rise {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.rise {
+  display: block;
+  overflow: hidden;
+  /* Room for Anton's tall caps and the outline stroke. */
+  padding-block: 0.04em;
+  margin-block: -0.04em;
+}
+.rise > span {
+  display: block;
+  animation: line-rise 1.05s var(--e-out) both;
+  animation-delay: calc(var(--rise-delay, 0.08s) + var(--i, 0) * 0.09s);
+}
+.fade-up {
+  animation: fade-up 0.9s var(--e-out) both;
+  animation-delay: calc(var(--rise-delay, 0.08s) + 0.25s + var(--i, 0) * 0.08s);
+}
+
+/* ---------- The intro: when the loader lifts, the hero card opens from the centre ---------- */
+@keyframes card-open {
+  from {
+    clip-path: inset(50% 50% 50% 50%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes media-settle {
+  from {
+    transform: scale(1.32);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+html[data-intro] {
+  --rise-delay: 0.85s;
+}
+html[data-intro] .hero-card {
+  animation: card-open 1.55s var(--e-io) both;
+}
+html[data-intro] .hero-media {
+  animation: media-settle 2.1s var(--e-out) both;
+}
+html[data-intro] .site-header {
+  animation: nav-drop 0.9s var(--e-out) 1s both;
+}
+html[data-intro='wait'] :is(.hero-card, .hero-media, .site-header, .rise > span, .fade-up) {
+  animation-play-state: paused;
+}
+/* Low-end devices: no full-screen clip animation; the page simply fades in under the loader. */
+html[data-perf='lite'][data-intro] :is(.hero-card, .hero-media) {
+  animation: none;
+}
+
+/* ---------- The framed hero ---------- */
+.hero-shade {
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.42), transparent 24%),
+    linear-gradient(20deg, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.3) 46%, transparent 76%),
+    linear-gradient(0deg, rgb(0 0 0 / 0.4), transparent 42%);
+}
+.hero-media,
+.hero-media img {
+  will-change: transform;
+}
+@supports (animation-timeline: scroll()) {
+  /* The photo sinks and grows a little as the page scrolls away. */
+  .hero-media img {
+    animation: hero-drift linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 100vh;
+  }
+}
+@keyframes hero-drift {
+  to {
+    transform: translate3d(0, 13%, 0) scale(1.09);
+  }
+}
+
+/* ---------- Scroll-linked motion ---------- */
+@supports (animation-timeline: view()) {
+  /* A photo inside a frame slides slowly against the scroll. */
+  .parallax-y {
+    animation: parallax-y linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+    will-change: transform;
+  }
+  /* A photo that starts zoomed in and settles as it comes into view. */
+  .img-settle {
+    animation: img-settle linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 48%;
+    will-change: transform;
+  }
+  /* The manifesto: words go from faint to full as the paragraph crosses the screen. */
+  .scrub {
+    view-timeline: --scrub block;
+  }
+  .scrub > span {
+    display: inline-block;
+    opacity: 0.16;
+    /* Always its own layer, so starting and finishing never reshuffles the page's layers. */
+    will-change: opacity;
+    animation: scrub-in linear both;
+    animation-timeline: --scrub;
+    animation-range: cover calc(16% + var(--i) / var(--n) * 30%) cover calc(16% + (var(--i) + 3) / var(--n) * 30%);
+  }
+  /* Phones and tablets: the same, a line at a time (far fewer layers; see Manifesto.jsx). */
+  .scrub-lines {
+    view-timeline: --scrub block;
+  }
+  .scrub-lines > span {
+    display: block;
+    white-space: nowrap;
+    opacity: 0.16;
+    will-change: opacity;
+    animation: scrub-in linear both;
+    animation-timeline: --scrub;
+    animation-range: cover calc(14% + var(--i) / var(--n) * 30%) cover calc(14% + (var(--i) + 1.5) / var(--n) * 30%);
+  }
+}
+@keyframes parallax-y {
+  from {
+    transform: translate3d(0, -7%, 0) scale(1.16);
+  }
+  to {
+    transform: translate3d(0, 7%, 0) scale(1.16);
+  }
+}
+@keyframes img-settle {
+  from {
+    transform: scale(1.22);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes scrub-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- The cloud: photos and team plates drifting past in depth ---------- */
+.cloud {
+  position: relative;
+}
+.cloud-stage {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: clip;
+  perspective: 1100px;
+}
+.cloud-tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--ty, 0) * -2.6deg)) rotateY(calc(var(--tx, 0) * 3.6deg));
+  transition: transform 0.9s var(--e-out);
+}
+/* A soft pool of paper behind the words, so a card passing behind never fights them. */
+.cloud-copy::before {
+  content: '';
+  position: absolute;
+  inset: 18% -12%;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--color-paper) 52%, transparent);
+}
+.cloud-item {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: max(calc(var(--w) * var(--k, 1)), 64px);
+  margin: 0;
+  transform: translate3d(0, 0, var(--z));
+}
+@media (max-width: 767px) {
+  .cloud-stage {
+    perspective: 700px;
+  }
+  .cloud-item {
+    --k: 2.3;
+  }
+}
+@supports (animation-timeline: view()) {
+  .cloud {
+    height: 250vh;
+    view-timeline: --cloud block;
+  }
+  .cloud-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+  }
+  .cloud-item {
+    animation: cloud-drift linear both;
+    animation-timeline: --cloud;
+    animation-range: cover 0% cover 100%;
+    will-change: transform;
+  }
+}
+@keyframes cloud-drift {
+  from {
+    transform: translate3d(0, 92vh, var(--z));
+  }
+  to {
+    transform: translate3d(0, -92vh, var(--z));
+  }
+}
+/* Without scroll timelines the cloud is a still collage: hide what would sit off-stage. */
+@supports not (animation-timeline: view()) {
+  .cloud-item[data-off] {
+    display: none;
+  }
+}
+
+/* ---------- The cursor follower (mouse only; set up in components/Cursor.jsx) ---------- */
+.cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 400;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.cursor-dot.is-on {
+  opacity: 1;
+}
+.cursor-dot > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fff;
+  transform: scale(0.3);
+  transition: transform 0.4s var(--e-out);
+}
+.cursor-dot.is-hover > i {
+  transform: scale(1);
+}
+.cursor-dot.is-down > i {
+  transform: scale(0.2);
+}
+
+/* ---------- The rolling ball band ---------- */
+.ball-shadow {
+  background: radial-gradient(closest-side, rgb(11 10 10 / 0.34), transparent);
+}
+html.dark .ball-shadow {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.9), transparent);
+}
+
+/* Low-end devices (lite mode): everything scroll-linked is still. The paragraph is simply
+   there, the cloud is a collage, the hero photo stays put. */
+html[data-perf='lite'] :is(.parallax-y, .img-settle, .hero-media img, .cloud-item, .scrub > span, .scrub-lines > span) {
+  animation: none !important;
+  will-change: auto;
+}
+html[data-perf='lite'] :is(.scrub, .scrub-lines) > span {
+  opacity: 1;
+}
+html[data-perf='lite'] .cloud {
+  height: auto;
+}
+html[data-perf='lite'] .cloud-stage {
+  position: relative;
+}
+html[data-perf='lite'] .cloud-item[data-off] {
+  display: none;
+}
+/* Phones and tablets: the nav plates change tone at once (twelve colour fades per band
+   crossing is work for nothing on a small screen). */
+html[data-touch] :is(.glass, .glass-dark) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-y,
+  .img-settle,
+  .hero-media img,
+  .cloud-item,
+  .scrub > span,
+  .scrub-lines > span {
+    animation: none !important;
+  }
+  :is(.scrub, .scrub-lines) > span {
+    opacity: 1;
+  }
+  .cloud {
+    height: auto;
+  }
+  .cloud-stage {
+    position: relative;
+  }
+  .cloud-item[data-off] {
+    display: none;
+  }
+}

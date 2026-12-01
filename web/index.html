@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Before first paint (no white flash):
+      // 1. Theme: the visitor's saved choice, else the device setting.
+      // 2. Touch: phones and tablets get native scrolling and a still paper grain.
+      // 3. Lite mode: low-end touch devices, Save-Data, reduced motion or reduced
+      //    transparency get lighter glass and no heavy effects.
+      // 4. Intro: the loader plays once per tab (?intro=1 replays it, ?intro=0 skips it).
+      (function () {
+        var d = document.documentElement;
+        var mq = function (q) {
+          return window.matchMedia(q).matches;
+        };
+        try {
+          var saved = localStorage.getItem('gor-theme');
+          var dark = saved ? saved === 'dark' : mq('(prefers-color-scheme: dark)');
+          if (dark) d.classList.add('dark');
+          d.style.colorScheme = dark ? 'dark' : 'light';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0C0B0A' : '#FFFFFF');
+        } catch (e) {}
+        var reduce = false;
+        try {
+          var n = navigator;
+          var touch = mq('(hover: none)') && mq('(pointer: coarse)');
+          var cores = n.hardwareConcurrency || 8;
+          var memory = n.deviceMemory || 8;
+          var saveData = n.connection && n.connection.saveData;
+          reduce = mq('(prefers-reduced-motion: reduce)');
+          var lite = (touch && (cores <= 4 || memory <= 4)) || saveData || reduce || mq('(prefers-reduced-transparency: reduce)');
+          if (touch) d.setAttribute('data-touch', '');
+          if (lite) d.setAttribute('data-perf', 'lite');
+        } catch (e) {}
+        try {
+          var q = location.search;
+          var force = /[?&]intro=1(&|$)/.test(q);
+          var skip = /[?&]intro=0(&|$)/.test(q);
+          var seen = sessionStorage.getItem('gor-intro');
+          // Automated browsers (tests, crawlers) go straight to the page.
+          if (!skip && !reduce && (force || (!seen && !navigator.webdriver))) {
+            d.setAttribute('data-intro', 'wait');
+            sessionStorage.setItem('gor-intro', '1');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      /* The loader and the paper grain paint before the app's stylesheet and script arrive,
+         so their styles live here. Colours are written out (the tokens load later in dev). */
+      .paper-grain {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        overflow: hidden;
+        pointer-events: none;
+        contain: strict;
+      }
+      .paper-grain > i {
+        --tile: 180px;
+        position: absolute;
+        inset: calc(var(--tile) * -1);
+        background-size: var(--tile) var(--tile);
+        opacity: 0.06;
+      }
+      html.dark .paper-grain > i {
+        opacity: 0.085;
+      }
+      .ld {
+        display: none;
+      }
+      html[data-intro] .ld {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: #fff;
+        color: #0b0a0a;
+        font-family: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        touch-action: none;
+        transition:
+          opacity 0.55s cubic-bezier(0.65, 0, 0.35, 1) 0.2s,
+          visibility 0s linear 0.8s;
+      }
+      html.dark[data-intro] .ld {
+        background: #0c0b0a;
+        color: #f3f1ec;
+      }
+      .ld.is-out {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .ld-in {
+        position: absolute;
+        inset: 16px;
+        opacity: 0;
+        transition:
+          opacity 0.4s ease,
+          transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+      }
+      .ld.is-ready .ld-in {
+        opacity: 1;
+      }
+      .ld.is-out .ld-in {
+        opacity: 0;
+        transform: translateY(-28px);
+      }
+      .ld-top {
+        position: absolute;
+        inset: 4px 0 auto;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+      .ld-mid {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        text-align: center;
+      }
+      .ld-court {
+        position: relative;
+        width: 68px;
+        height: 124px;
+      }
+      .ld-ball {
+        position: absolute;
+        left: 6px;
+        bottom: 6px;
+        width: 56px;
+        height: 56px;
+        transform-origin: 50% 100%;
+        animation: ld-bounce 0.52s cubic-bezier(0.5, 0, 0.9, 0.55) infinite alternate;
+      }
+      .ld-ball svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        animation: ld-spin 1.9s linear infinite;
+      }
+      .ld-shadow {
+        position: absolute;
+        left: 9px;
+        bottom: 0;
+        width: 50px;
+        height: 9px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.08;
+        transform: scale(0.5);
+        animation: ld-shadow 0.52s cubic-bezier(0.5, 0, 0.9, 0.55) infinite alternate;
+      }
+      .ld-logo {
+        display: block;
+        width: auto;
+        height: 62px;
+        margin-top: 26px;
+      }
+      .ld-sub {
+        margin: 14px 0 0;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        opacity: 0.55;
+      }
+      .ld-count {
+        position: absolute;
+        left: -0.03em;
+        bottom: 14px;
+        font-family: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+        font-size: clamp(96px, 19vw, 264px);
+        line-height: 0.8;
+        letter-spacing: 0.01em;
+      }
+      .ld-count small {
+        font-size: 0.26em;
+        margin-left: 0.12em;
+        vertical-align: top;
+        line-height: 1.2;
+      }
+      .ld-note {
+        position: absolute;
+        right: 0;
+        bottom: 14px;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+      .ld-bar {
+        position: absolute;
+        inset: auto 0 0;
+        height: 1px;
+        background: color-mix(in srgb, currentColor 16%, transparent);
+      }
+      .ld-bar i {
+        position: absolute;
+        inset: 0;
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: 0 50%;
+      }
+      @keyframes ld-bounce {
+        0% {
+          transform: translateY(-62px) scale(1, 1);
+        }
+        86% {
+          transform: translateY(-3px) scale(1, 1);
+        }
+        100% {
+          transform: translateY(0) scale(1.1, 0.88);
+        }
+      }
+      @keyframes ld-shadow {
+        to {
+          transform: scale(1);
+          opacity: 0.22;
+        }
+      }
+      @keyframes ld-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+    <meta
+      name="description"
+      content="Game On Rwanda runs the Rwanda Corporate League: banks, telecoms, energy providers and government agencies competing on court for wellness, mental health and teamwork."
+    />
+    <link rel="icon" type="image/svg+xml" href="/brand/emblem.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <title>Game On Rwanda · Rwanda Corporate League</title>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- The paper: a fine grain over the whole page (the tile is drawn by the script below). -->
+    <div class="paper-grain" aria-hidden="true"><i id="grain"></i></div>
+
+    <!-- The loader (first visit in a tab). Shown by html[data-intro], removed when it ends. -->
+    <div id="loader" class="ld" role="status" aria-label="Loading Game On Rwanda">
+      <div class="ld-in" aria-hidden="true">
+        <div class="ld-top"><span>Rwanda Corporate League</span><span>Kigali · Season 2026</span></div>
+        <div class="ld-mid">
+          <div class="ld-court">
+            <span class="ld-shadow"></span>
+            <span class="ld-ball">
+              <svg viewBox="0 0 44 44" fill="none">
+                <circle cx="22" cy="22" r="21" fill="#b7761b" />
+                <g stroke="#0b0a0a" stroke-width="1.7" stroke-linecap="round">
+                  <circle cx="22" cy="22" r="21" />
+                  <path d="M22 1v42M1 22h42M7.2 7.2c7.6 8.2 7.6 21.4 0 29.6M36.8 7.2c-7.6 8.2-7.6 21.4 0 29.6" />
+                </g>
+              </svg>
+            </span>
+          </div>
+          <!--gor:wordmark-->
+          <p class="ld-sub">Loyal To The Soil</p>
+        </div>
+        <span class="ld-count"><b data-count>0</b><small>%</small></span>
+        <span class="ld-note" data-note>Setting up the court</span>
+        <span class="ld-bar"><i></i></span>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var d = document.documentElement;
+
+        // Paper grain: one 128px tile of black and white specks, mostly faint, drawn once
+        // and repeated. No image download, and no blend mode (those are slow on phones).
+        try {
+          var c = document.createElement('canvas');
+          c.width = c.height = 128;
+          var x = c.getContext('2d');
+          var im = x.createImageData(128, 128);
+          var p = im.data;
+          for (var i = 0; i < p.length; i += 4) {
+            var a = Math.random();
+            p[i] = p[i + 1] = p[i + 2] = Math.random() < 0.5 ? 0 : 255;
+            p[i + 3] = (a * a * 255) | 0;
+          }
+          x.putImageData(im, 0, 0);
+          document.getElementById('grain').style.backgroundImage = 'url(' + c.toDataURL() + ')';
+        } catch (e) {}
+
+        // Loader: the number follows real milestones (page parsed, fonts in, app drawn,
+        // hero photo decoded), eased so it never jumps, and never shorter than MIN.
+        var L = document.getElementById('loader');
+        window.__gorReady = function () {};
+        if (!L) return;
+        if (!d.hasAttribute('data-intro')) {
+          L.remove();
+          return;
+        }
+        var num = L.querySelector('[data-count]');
+        var bar = L.querySelector('.ld-bar i');
+        var note = L.querySelector('[data-note]');
+        var MIN = 1300;
+        var t0 = performance.now();
+        var shown = 0;
+        var target = 22;
+        var finished = false;
+        var bump = function (v) {
+          if (v > target) target = v;
+        };
+        var show = function () {
+          L.classList.add('is-ready');
+          bump(72);
+        };
+        var stop = function (e) {
+          e.preventDefault();
+        };
+        L.addEventListener('wheel', stop, { passive: false });
+        L.addEventListener('touchmove', stop, { passive: false });
+        document.addEventListener('DOMContentLoaded', function () {
+          bump(48);
+        });
+        try {
+          Promise.all([document.fonts.load('400 80px Anton'), document.fonts.load('500 14px "DM Sans Variable"')]).then(show, show);
+        } catch (e) {}
+        setTimeout(show, 900);
+        window.__gorReady = function () {
+          bump(100);
+        };
+        // Never hold the page hostage to a slow photo.
+        setTimeout(function () {
+          bump(100);
+        }, 4500);
+
+        function finish() {
+          if (finished) return;
+          finished = true;
+          note.textContent = 'Game on';
+          setTimeout(function () {
+            L.classList.add('is-out');
+            d.setAttribute('data-intro', 'play');
+            setTimeout(function () {
+              d.removeAttribute('data-intro');
+              L.remove();
+            }, 2600);
+          }, 280);
+        }
+        function frame(now) {
+          var cap = Math.min(100, ((now - t0) / MIN) * 100);
+          var goal = Math.min(target, cap);
+          shown += (goal - shown) * 0.14;
+          if (goal - shown < 0.5) shown = goal;
+          num.textContent = Math.round(shown);
+          bar.style.transform = 'scaleX(' + shown / 100 + ')';
+          if (shown >= 100) return finish();
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      })();
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
